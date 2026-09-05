@@ -21,7 +21,7 @@ Create client records with contact details and notes. Turn incoming work into jo
 
 ServiceSphere also helps you document the job. Add photo proof from the camera or gallery, capture client approval with signatures, and generate clean PDF quotes and invoices that can be shared through Android's share sheet. Use follow-up message templates for quotes, invoices, completed jobs, and review requests so client communication stays consistent.
 
-Your core business records are offline-first and stored locally on your device. You can export local data for backup or delete local records from inside the app when needed.
+Your core business records are offline-first and stored locally on your device. An account is optional. If you choose to sign in and enable optional cloud backup or sync, ServiceSphere uses Firebase Authentication, Cloud Firestore, and Firebase Storage to process records and supported photos/signatures. Google/Firebase processes that cloud data. ServiceSphere does not provide end-to-end encryption. Signing out stops sync but leaves local records on the device.
 
 Core features:
 - Client management for service-business contacts
@@ -34,11 +34,12 @@ Core features:
 - Client signature capture for approval
 - Calendar view and job reminders
 - Local data export and delete tools
+- Optional cloud backup and automatic sync
 - Offline-first local records
 
 ServiceSphere is suitable for handyman services, contractors, cleaners, mobile repair, installers, maintenance providers, and other small field-service businesses that need simple client management, contractor invoice tools, handyman invoice workflows, job scheduling, photo proof, and signature capture from a phone.
 
-ServiceSphere does not currently include payment processing, cloud sync, team dispatch, accounting integrations, tax/legal/accounting compliance tools, or route optimization.
+ServiceSphere does not include payment processing, team dispatch, accounting integrations, tax/legal/accounting compliance tools, route optimization, or end-to-end encryption. Cloud-data deletion and a full restore flow are not currently available in the app.
 
 ## Keyword Ideas
 - field service app

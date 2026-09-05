@@ -1,5 +1,24 @@
 # Release Notes
 
+## Version 1.0.3
+
+- Added a Handyman & Maintenance setup option with practical starter job templates for common repair, installation, maintenance, and rental-turnover visits.
+- Starter templates add editable local checklists and recommended photo-proof prompts to help document work clearly on site.
+- Added common handyman labor, materials, and work-item suggestions without preset prices, so estimates stay under your control.
+- Added maintenance-focused appointment and additional-work message templates for clearer client follow-up.
+- Updated ServiceSphere for Android 16 compatibility, including API 36 targeting and release-build verification.
+- Improved Android test build readiness for more reliable device testing before release.
+
+## Play Console Release Notes — Version 1.0.3
+
+Handyman & maintenance jobs are faster to set up with practical starter templates, checklists, photo-proof prompts, and common work-item suggestions. This update also improves Android 16 compatibility and release reliability while keeping ServiceSphere offline-first.
+
+## Upcoming backup and sync capability
+- Added optional Firebase-backed account sign-in, cloud backup, and automatic sync foundations while keeping ServiceSphere offline-first.
+- Structured records may be stored in Cloud Firestore; supported photo proof and signatures may be stored in Firebase Storage when the user enables the feature.
+- Signing out or disabling sync leaves local records on the device and does not delete cloud data.
+- Cloud-data deletion and full restore remain unavailable; these capabilities must not be represented as released until implemented and verified.
+
 ## Version 1.0.1
 - Added production Firebase Analytics activation tracking for key field service workflows.
 - Tracks first client, first job, quote, invoice, photo proof, signature, PDF, and data export milestones without storing personal customer data.

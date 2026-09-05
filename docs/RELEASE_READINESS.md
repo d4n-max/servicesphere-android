@@ -23,6 +23,8 @@ ServiceSphere is not release-ready for production distribution yet, but the MVP 
 - Manually test Create/Edit Job, Client, Quote, Invoice, Business Profile, Data Export, Delete Data, PDF preview/share, message share, photo proof, and signature flows.
 - Triage all lint findings and decide which warnings are acceptable for beta.
 - Add minimal ViewModel tests for validation-heavy flows before external users handle real business records.
+- Verify optional Firebase Authentication, Firestore, and Storage flows with an account configured in Firebase Console. ServiceSphere remains usable offline without an account.
+- Verify App Check debug and Play Integrity traffic before enabling enforcement for Firestore or Storage.
 
 ## Release Blockers
 
@@ -67,3 +69,4 @@ Remaining blockers:
 - Release AAB needs upload-key signing verification before Play Console upload.
 - Physical device QA is recommended before adding external testers.
 - Manual Play Console declarations still need completion: Data Safety, content rating, ads declaration, app access, target audience, and any financial features declaration shown by the console.
+- Play Console Data Safety must be updated manually for optional cloud account, structured record, photo, and signature processing after confirming the signed release behavior.

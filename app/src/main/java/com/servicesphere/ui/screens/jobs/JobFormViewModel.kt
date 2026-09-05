@@ -10,9 +10,15 @@ import com.servicesphere.activation.ActivationParams
 import com.servicesphere.activation.ActivationTracker
 import com.servicesphere.data.local.ClientEntity
 import com.servicesphere.data.local.JobEntity
+import com.servicesphere.data.local.JobChecklistItemEntity
+import com.servicesphere.data.local.JobPhotoRequirementEntity
 import com.servicesphere.data.repository.ClientRepository
 import com.servicesphere.data.repository.JobReminderRepository
 import com.servicesphere.data.repository.JobRepository
+import com.servicesphere.data.repository.JobChecklistRepository
+import com.servicesphere.data.repository.JobPhotoRequirementRepository
+import com.servicesphere.handyman.HandymanMaintenancePack
+import com.servicesphere.handyman.BusinessSpecialization
 import com.servicesphere.data.preferences.UserPreferences
 import com.servicesphere.domain.model.JobStatus
 import com.servicesphere.reminders.JobReminderScheduler
@@ -69,6 +75,7 @@ data class JobFormUiState(
     val errorMessage: String? = null,
     val saveSuccess: Boolean = false,
     val jobNotFound: Boolean = false
+    , val selectedTemplateId: String? = null
 ) {
     val selectedClientName: String
         get() = availableClients.firstOrNull { it.id == clientId }?.name ?: "No client selected"
@@ -81,6 +88,8 @@ class JobFormViewModel(
     private val reminderScheduler: JobReminderScheduler,
     private val preferences: UserPreferences,
     private val activationTracker: ActivationTracker
+    , private val checklistRepository: JobChecklistRepository
+    , private val photoRequirementRepository: JobPhotoRequirementRepository
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(JobFormUiState())
     val uiState: StateFlow<JobFormUiState> = _uiState.asStateFlow()
@@ -188,6 +197,16 @@ class JobFormViewModel(
     }
 
     fun onTitleChanged(value: String) = _uiState.update { it.copy(title = value, titleError = null) }
+    fun applyHandymanTemplate(templateId: String) {
+        val template = HandymanMaintenancePack.template(templateId) ?: return
+        _uiState.update { state ->
+            state.copy(
+                selectedTemplateId = template.id,
+                title = if (state.title.isBlank()) template.defaultTitle else state.title,
+                description = if (state.description.isBlank()) template.description.orEmpty() else state.description
+            )
+        }
+    }
     fun onDescriptionChanged(value: String) = _uiState.update { it.copy(description = value) }
     fun onAddressChanged(value: String) = _uiState.update { it.copy(address = value) }
     fun onScheduledDatePicked(dateMillis: Long) {
@@ -302,7 +321,19 @@ class JobFormViewModel(
                     jobRepository.updateJob(entity)
                 } else {
                     jobRepository.insertJob(entity)
+                    current.selectedTemplateId?.let { templateId ->
+                        HandymanMaintenancePack.template(templateId)?.let { template ->
+                            checklistRepository.insertAll(template.checklist.mapIndexed { index, text -> JobChecklistItemEntity(jobId = entity.id, text = text, sortOrder = index) })
+                            photoRequirementRepository.insertAll(template.photoRequirements.mapIndexed { index, label -> JobPhotoRequirementEntity(jobId = entity.id, label = label, sortOrder = index) })
+                        }
+                    }
                     trackNewJob(entity)
+                }
+                if (!entity.internalNotes.isNullOrBlank()) {
+                    activationTracker.trackFirst(
+                        ActivationEvents.FIRST_JOB_NOTE_ADDED,
+                        mapOf(ActivationParams.SOURCE_SCREEN to "job_form")
+                    )
                 }
                 handleReminderSave(entity, previousReminder?.id)
                 logSave("Save Job repository write succeeded. editing=${current.isEditing}, reminder=${current.reminderType}")
@@ -405,10 +436,12 @@ class JobFormViewModel(
         private val reminderScheduler: JobReminderScheduler,
         private val preferences: UserPreferences,
         private val activationTracker: ActivationTracker
+        , private val checklistRepository: JobChecklistRepository
+        , private val photoRequirementRepository: JobPhotoRequirementRepository
     ) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
         override fun <T : ViewModel> create(modelClass: Class<T>): T =
-            JobFormViewModel(jobRepository, clientRepository, reminderRepository, reminderScheduler, preferences, activationTracker) as T
+            JobFormViewModel(jobRepository, clientRepository, reminderRepository, reminderScheduler, preferences, activationTracker, checklistRepository, photoRequirementRepository) as T
     }
 }
 

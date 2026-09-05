@@ -77,7 +77,7 @@
     </ul>
 
     <h2>Local Storage</h2>
-    <p>ServiceSphere is designed to store core business records locally on your device. The app does not currently provide cloud sync and does not automatically upload job, client, quote, invoice, photo, or signature records to a ServiceSphere cloud service.</p>
+    <p>ServiceSphere is offline-first: records are saved locally first and remain available without an account or internet connection. Signing in, cloud backup, and automatic sync are optional and disabled until you enable them. When enabled, Firebase Authentication identifies the account, Cloud Firestore may process structured records, and Firebase Storage may process supported photos and signatures. Google/Firebase processes this cloud data under its own terms. ServiceSphere does not implement end-to-end encryption.</p>
     <p>Generated PDFs and data export files are created locally on your device. If you choose to share those files or messages through Android's share sheet, the selected receiving app or service may process that information according to its own terms and privacy policy.</p>
 
     <h2>Subscriptions</h2>
@@ -87,7 +87,7 @@
     <p>ServiceSphere does not sell personal data. Core local business records are not automatically shared. Data is shared only when you choose to export, send, or share content from the app, or when subscription services are used for purchase verification.</p>
 
     <h2>Export and Deletion</h2>
-    <p>ServiceSphere includes in-app tools to export local data and to delete local records from the device. Deleting local data removes app records from local storage, but it may not remove files or messages you previously shared with other apps, services, clients, or backups outside ServiceSphere.</p>
+    <p>ServiceSphere includes in-app tools to export local data and to delete local records from the device. Signing out or disabling sync stops future synchronization but leaves local data on the device and does not delete cloud data. Cloud-data deletion is not currently available in the app. Deleting local data may not remove files or messages already shared with other apps, services, clients, or cloud backups.</p>
 
     <h2>Security</h2>
     <p>Because ServiceSphere stores records locally, you are responsible for protecting access to your device, backups, exported files, and shared PDFs/messages. Use your device lock screen and avoid sharing exports with untrusted recipients.</p>

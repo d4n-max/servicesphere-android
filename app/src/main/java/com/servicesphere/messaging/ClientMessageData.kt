@@ -8,6 +8,8 @@ data class ClientMessageData(
     val clientEmail: String? = null,
     val jobTitle: String? = null,
     val jobAddress: String? = null,
+    val jobDate: String? = null,
+    val jobTime: String? = null,
     val quoteNumber: String? = null,
     val invoiceNumber: String? = null,
     val total: String? = null,

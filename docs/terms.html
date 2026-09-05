@@ -72,7 +72,7 @@
     <p>ServiceSphere may offer optional Pro subscription features. Subscription details, pricing, renewal terms, cancellation rules, and trial availability must be finalized in Google Play and RevenueCat before release.</p>
 
     <h2>Local Data</h2>
-    <p>ServiceSphere stores core records locally on your device. You are responsible for protecting your device, backups, exports, PDFs, and any content shared with other apps or clients. ServiceSphere does not currently provide cloud backup or cloud sync.</p>
+    <p>ServiceSphere is offline-first and stores core records locally on your device. Optional sign-in, cloud backup, and automatic sync use Firebase Authentication, Cloud Firestore, and Firebase Storage when you enable them. Structured records, supported photos, and signatures may then be processed by Google/Firebase. ServiceSphere does not provide end-to-end encryption. Signing out or disabling sync stops future synchronization but leaves local data on your device and does not delete cloud data.</p>
 
     <h2>Availability and Changes</h2>
     <p>Features may change over time. Some functionality may depend on Android device capabilities, Google Play services, RevenueCat configuration, notification permission, camera access, PDF/share target apps, or other installed apps.</p>

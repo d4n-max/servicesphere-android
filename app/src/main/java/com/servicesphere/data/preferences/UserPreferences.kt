@@ -9,13 +9,15 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import com.servicesphere.reminders.ReminderTypes
 
 private val Context.dataStore by preferencesDataStore("servicesphere_preferences")
 
 interface AnalyticsOnceStore {
-    suspend fun markAnalyticsEventTrackedOnce(eventName: String): Boolean
+    suspend fun isAnalyticsEventTracked(eventName: String): Boolean
+    suspend fun markAnalyticsEventTracked(eventName: String)
 }
 
 class UserPreferences(context: Context) : AnalyticsOnceStore {
@@ -38,6 +40,12 @@ class UserPreferences(context: Context) : AnalyticsOnceStore {
     private val firstRealJobCreatedKey = booleanPreferencesKey("first_real_job_created")
     private val sampleJobIdKey = stringPreferencesKey("sample_job_id")
     private val trackedAnalyticsEventsKey = stringSetPreferencesKey("tracked_analytics_events")
+    private val syncEnabledKey = booleanPreferencesKey("cloud_sync_enabled")
+    private val syncWifiOnlyKey = booleanPreferencesKey("cloud_sync_wifi_only")
+    private val syncLastSuccessAtKey = longPreferencesKey("cloud_sync_last_success_at")
+    private val backupLastSuccessAtKey = longPreferencesKey("cloud_backup_last_success_at")
+    private val backupLastSizeBytesKey = longPreferencesKey("cloud_backup_last_size_bytes")
+    private val backupPromptDismissedAtKey = longPreferencesKey("cloud_backup_prompt_dismissed_at")
 
     val hasCompletedOnboarding: Flow<Boolean> = dataStore.data.map { preferences ->
         preferences[onboardingCompleteKey] ?: false
@@ -97,6 +105,19 @@ class UserPreferences(context: Context) : AnalyticsOnceStore {
     val sampleJobId: Flow<String?> = dataStore.data.map { preferences ->
         preferences[sampleJobIdKey]
     }
+    val cloudSyncEnabled: Flow<Boolean> = dataStore.data.map { it[syncEnabledKey] ?: false }
+    val cloudSyncWifiOnly: Flow<Boolean> = dataStore.data.map { it[syncWifiOnlyKey] ?: false }
+    val cloudSyncLastSuccessAt: Flow<Long?> = dataStore.data.map { it[syncLastSuccessAtKey] }
+    val cloudBackupLastSuccessAt: Flow<Long?> = dataStore.data.map { it[backupLastSuccessAtKey] }
+    val cloudBackupLastSizeBytes: Flow<Long?> = dataStore.data.map { it[backupLastSizeBytesKey] }
+
+    suspend fun setCloudSyncEnabled(enabled: Boolean) = dataStore.edit { it[syncEnabledKey] = enabled }
+    suspend fun setCloudSyncWifiOnly(enabled: Boolean) = dataStore.edit { it[syncWifiOnlyKey] = enabled }
+    suspend fun markCloudSyncSuccessful(at: Long = System.currentTimeMillis()) = dataStore.edit { it[syncLastSuccessAtKey] = at }
+    suspend fun markCloudBackupSuccessful(sizeBytes: Long, at: Long = System.currentTimeMillis()) = dataStore.edit {
+        it[backupLastSuccessAtKey] = at; it[backupLastSizeBytesKey] = sizeBytes
+    }
+    suspend fun dismissBackupPrompt(at: Long = System.currentTimeMillis()) = dataStore.edit { it[backupPromptDismissedAtKey] = at }
 
     suspend fun setOnboardingComplete(value: Boolean) {
         dataStore.edit { preferences ->
@@ -198,16 +219,14 @@ class UserPreferences(context: Context) : AnalyticsOnceStore {
         }
     }
 
-    override suspend fun markAnalyticsEventTrackedOnce(eventName: String): Boolean {
-        var shouldTrack = false
+    override suspend fun isAnalyticsEventTracked(eventName: String): Boolean =
+        eventName in dataStore.data.first()[trackedAnalyticsEventsKey].orEmpty()
+
+    override suspend fun markAnalyticsEventTracked(eventName: String) {
         dataStore.edit { preferences ->
             val trackedEvents = preferences[trackedAnalyticsEventsKey].orEmpty()
-            if (eventName !in trackedEvents) {
-                preferences[trackedAnalyticsEventsKey] = trackedEvents + eventName
-                shouldTrack = true
-            }
+            preferences[trackedAnalyticsEventsKey] = trackedEvents + eventName
         }
-        return shouldTrack
     }
 
     suspend fun resetSetupState() {

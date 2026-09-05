@@ -14,17 +14,11 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import com.servicesphere.handyman.BusinessSpecialization
 
 val tradeTypeOptions = listOf(
-    "Handyman",
-    "Cleaning",
-    "Plumbing",
-    "Electrical",
-    "HVAC",
-    "Landscaping",
-    "Appliance Repair",
-    "Locksmith",
-    "Other"
+    BusinessSpecialization.HANDYMAN_MAINTENANCE,
+    BusinessSpecialization.GENERAL_FIELD_SERVICE
 )
 
 val currencyQuickOptions = listOf("USD", "EUR", "RON", "GBP", "CAD", "AUD")
@@ -34,7 +28,7 @@ data class BusinessSetupUiState(
     val totalSteps: Int = 4,
     val businessName: String = "",
     val ownerName: String = "",
-    val tradeType: String = "",
+    val tradeType: String = BusinessSpecialization.HANDYMAN_MAINTENANCE,
     val phone: String = "",
     val email: String = "",
     val address: String = "",
@@ -172,7 +166,7 @@ class BusinessSetupViewModel(
                 )
                 businessRepository.upsertBusinessProfile(profile)
                 loadedProfile = profile
-                preferences.markBusinessSetupComplete(validated.tradeType.trim().ifBlank { "Other" })
+                preferences.markBusinessSetupComplete(validated.tradeType.trim().ifBlank { BusinessSpecialization.GENERAL_FIELD_SERVICE })
                 if (validated.useDemoData) seedDemoData()
             }.onSuccess {
                 _uiState.update { it.copy(isSaving = false, setupComplete = true) }

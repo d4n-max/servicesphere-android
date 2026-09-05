@@ -365,6 +365,39 @@ interface SignatureDao {
 }
 
 @Dao
+interface JobChecklistDao {
+    @Query("SELECT * FROM job_checklist_items WHERE jobId = :jobId ORDER BY sortOrder, createdAt") fun observeForJob(jobId: String): Flow<List<JobChecklistItemEntity>>
+    @Insert suspend fun insertAll(items: List<JobChecklistItemEntity>)
+    @Insert suspend fun insert(item: JobChecklistItemEntity)
+    @Update suspend fun update(item: JobChecklistItemEntity)
+    @Delete suspend fun delete(item: JobChecklistItemEntity)
+    @Query("DELETE FROM job_checklist_items WHERE jobId = :jobId") suspend fun deleteForJob(jobId: String)
+    @Query("SELECT * FROM job_checklist_items") suspend fun getAllOnce(): List<JobChecklistItemEntity>
+    @Query("DELETE FROM job_checklist_items") suspend fun deleteAll()
+}
+
+@Dao
+interface JobPhotoRequirementDao {
+    @Query("SELECT * FROM job_photo_requirements WHERE jobId = :jobId ORDER BY sortOrder, createdAt") fun observeForJob(jobId: String): Flow<List<JobPhotoRequirementEntity>>
+    @Insert suspend fun insertAll(items: List<JobPhotoRequirementEntity>)
+    @Insert suspend fun insert(item: JobPhotoRequirementEntity)
+    @Update suspend fun update(item: JobPhotoRequirementEntity)
+    @Delete suspend fun delete(item: JobPhotoRequirementEntity)
+    @Query("DELETE FROM job_photo_requirements WHERE jobId = :jobId") suspend fun deleteForJob(jobId: String)
+    @Query("SELECT * FROM job_photo_requirements") suspend fun getAllOnce(): List<JobPhotoRequirementEntity>
+    @Query("DELETE FROM job_photo_requirements") suspend fun deleteAll()
+}
+
+@Dao
+interface CommonLineItemTemplateDao {
+    @Query("SELECT * FROM common_line_item_templates WHERE businessType = :businessType ORDER BY description COLLATE NOCASE") fun observeForBusinessType(businessType: String): Flow<List<CommonLineItemTemplateEntity>>
+    @Insert(onConflict = androidx.room.OnConflictStrategy.REPLACE) suspend fun upsert(item: CommonLineItemTemplateEntity)
+    @Delete suspend fun delete(item: CommonLineItemTemplateEntity)
+    @Query("SELECT * FROM common_line_item_templates") suspend fun getAllOnce(): List<CommonLineItemTemplateEntity>
+    @Query("DELETE FROM common_line_item_templates") suspend fun deleteAll()
+}
+
+@Dao
 interface DocumentActivityDao {
     @Query("SELECT * FROM document_activity WHERE documentId = :documentId AND documentType = :documentType ORDER BY createdAt DESC")
     fun observeForDocument(documentId: String, documentType: String): Flow<List<DocumentActivityEntity>>
@@ -374,4 +407,34 @@ interface DocumentActivityDao {
 
     @Insert
     suspend fun insert(event: DocumentActivityEntity)
+}
+
+@Dao
+interface SyncOperationDao {
+    @Insert(onConflict = androidx.room.OnConflictStrategy.REPLACE)
+    suspend fun upsert(operation: SyncOperationEntity)
+
+    @Query("SELECT * FROM sync_operations WHERE state != 'FAILED_PERMANENTLY' AND nextAttemptAt <= :now ORDER BY createdAt")
+    suspend fun ready(now: Long): List<SyncOperationEntity>
+
+    @Query("SELECT COUNT(*) FROM sync_operations WHERE state != 'FAILED_PERMANENTLY'")
+    fun observePendingCount(): Flow<Int>
+
+    @Query("SELECT COUNT(*) FROM sync_operations WHERE state != 'FAILED_PERMANENTLY'")
+    suspend fun pendingCount(): Int
+
+    @Query("DELETE FROM sync_operations WHERE entityType = :entityType AND entityId = :entityId")
+    suspend fun deleteForEntity(entityType: String, entityId: String)
+
+    @Query("UPDATE sync_operations SET state = :state, attemptCount = :attemptCount, nextAttemptAt = :nextAttemptAt, lastErrorCategory = :errorCategory, updatedAt = :updatedAt WHERE id = :id")
+    suspend fun markAttempt(id: String, state: String, attemptCount: Int, nextAttemptAt: Long, errorCategory: String?, updatedAt: Long)
+}
+
+@Dao
+interface SyncConflictDao {
+    @Insert
+    suspend fun insert(conflict: SyncConflictEntity)
+
+    @Query("SELECT COUNT(*) FROM sync_conflicts WHERE resolution = 'ACTION_REQUIRED'")
+    fun observeActionRequiredCount(): Flow<Int>
 }

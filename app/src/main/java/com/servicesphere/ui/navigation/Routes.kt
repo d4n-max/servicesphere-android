@@ -27,6 +27,7 @@ sealed class Route(val path: String) {
     data object DocumentSettings : Route("document_settings")
     data object ReminderSettings : Route("reminder_settings")
     data object DataPrivacy : Route("data_privacy")
+    data object BackupSync : Route("backup_sync")
     data object ComposeMessage : Route("compose_message?type={type}&clientId={clientId}&jobId={jobId}&quoteId={quoteId}&invoiceId={invoiceId}")
     data object Paywall : Route("paywall?source={source}")
     data object CreateJob : Route("create_job?clientId={clientId}")

@@ -48,6 +48,8 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.servicesphere.data.ServiceLocator
+import com.servicesphere.handyman.HandymanMaintenancePack
+import com.servicesphere.handyman.BusinessSpecialization
 import com.servicesphere.domain.model.JobStatus
 import com.servicesphere.reminders.NotificationPermissionManager
 import com.servicesphere.reminders.ReminderTypes
@@ -78,7 +80,9 @@ fun JobFormScreen(
             ServiceLocator.jobReminderRepository,
             ServiceLocator.reminderScheduler,
             ServiceLocator.preferences,
-            ServiceLocator.activationTracker
+            ServiceLocator.activationTracker,
+            ServiceLocator.jobChecklistRepository,
+            ServiceLocator.jobPhotoRequirementRepository
         )
     )
 ) {
@@ -91,6 +95,8 @@ fun JobFormScreen(
     var showReminderDialog by remember { mutableStateOf(false) }
     var showDatePicker by remember { mutableStateOf(false) }
     var showTimePicker by remember { mutableStateOf(false) }
+    var showTemplateDialog by remember { mutableStateOf(false) }
+    val businessType by ServiceLocator.preferences.selectedTradeType.collectAsState(initial = null)
     val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
         viewModel.onNotificationPermissionHandled()
     }
@@ -156,6 +162,15 @@ fun JobFormScreen(
                 }
             }
         } else {
+            if (jobId == null && BusinessSpecialization.isHandyman(businessType)) item {
+                ServiceSphereCard {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text("Start from template", style = MaterialTheme.typography.titleMedium)
+                        Text("Optional checklists and photo prompts you can edit after saving.", color = ServiceSphereTextSecondary)
+                        ServiceSphereOutlinedButton("Choose handyman template", Modifier.fillMaxWidth()) { showTemplateDialog = true }
+                    }
+                }
+            }
             item {
                 ServiceSphereCard {
                     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -334,6 +349,22 @@ fun JobFormScreen(
                 viewModel.onReminderTypeChanged(it)
                 showReminderDialog = false
             }
+        )
+    }
+    if (showTemplateDialog) {
+        AlertDialog(
+            onDismissRequest = { showTemplateDialog = false },
+            title = { Text("Start from template") },
+            text = {
+                Column {
+                    HandymanMaintenancePack.templates.forEach { template ->
+                        TextButton(onClick = { viewModel.applyHandymanTemplate(template.id); showTemplateDialog = false }) {
+                            Text(template.defaultTitle)
+                        }
+                    }
+                }
+            },
+            confirmButton = { TextButton(onClick = { showTemplateDialog = false }) { Text("Cancel") } }
         )
     }
 }

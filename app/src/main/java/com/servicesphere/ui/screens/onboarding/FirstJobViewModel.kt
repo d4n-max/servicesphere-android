@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import com.servicesphere.activation.ActivationEvents
 import com.servicesphere.activation.ActivationParams
 import com.servicesphere.activation.ActivationTracker
+import com.servicesphere.analytics.OnboardingAnalytics
 import com.servicesphere.data.local.ClientEntity
 import com.servicesphere.data.local.JobEntity
 import com.servicesphere.data.local.LineItemEntity
@@ -52,7 +53,8 @@ class FirstJobViewModel(
     private val quoteRepository: QuoteRepository,
     private val lineItemRepository: LineItemRepository,
     private val preferences: UserPreferences,
-    private val activationTracker: ActivationTracker
+    private val activationTracker: ActivationTracker,
+    private val onboardingAnalytics: OnboardingAnalytics
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(FirstJobUiState())
     val uiState: StateFlow<FirstJobUiState> = _uiState.asStateFlow()
@@ -193,7 +195,7 @@ class FirstJobViewModel(
                 )
                 preferences.setOnboardingComplete(true)
                 preferences.setSampleJobId(job.id)
-                activationTracker.track(ActivationEvents.ONBOARDING_DEMO_STARTED)
+                onboardingAnalytics.onboardingDemoCompleted()
                 job.id
             }.onSuccess { jobId ->
                 _uiState.update { it.copy(isSaving = false, createdSampleJobId = jobId) }
@@ -214,10 +216,19 @@ class FirstJobViewModel(
         private val quoteRepository: QuoteRepository,
         private val lineItemRepository: LineItemRepository,
         private val preferences: UserPreferences,
-        private val activationTracker: ActivationTracker
+        private val activationTracker: ActivationTracker,
+        private val onboardingAnalytics: OnboardingAnalytics
     ) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
         override fun <T : ViewModel> create(modelClass: Class<T>): T =
-            FirstJobViewModel(clientRepository, jobRepository, quoteRepository, lineItemRepository, preferences, activationTracker) as T
+            FirstJobViewModel(
+                clientRepository,
+                jobRepository,
+                quoteRepository,
+                lineItemRepository,
+                preferences,
+                activationTracker,
+                onboardingAnalytics
+            ) as T
     }
 }

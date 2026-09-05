@@ -51,6 +51,7 @@ fun SettingsScreen(
     onReminderSettings: () -> Unit,
     onSubscription: () -> Unit,
     onDataPrivacy: () -> Unit,
+    onBackupSync: () -> Unit,
     onReplayWalkthrough: () -> Unit
 ) {
     val context = androidx.compose.ui.platform.LocalContext.current
@@ -70,6 +71,7 @@ fun SettingsScreen(
             item { SettingsRow("Currency & Tax", "Default currency and tax rate", onClick = onCurrencyTax) }
             item { SettingsRow("Document Settings", "Numbering, payment terms, and default notes", onClick = onDocumentSettings) }
             item { SettingsRow("Notifications & Reminders", "Default job reminders and notification access", onClick = onReminderSettings) }
+            item { SettingsRow("Backup & Sync", "Optional cloud backup and offline-first sync", onClick = onBackupSync) }
             item { SettingsRow("Subscription", if (subscriptionState.isPro) "ServiceSphere Pro" else "Free plan", onClick = onSubscription) }
             item { SettingsRow("Replay walkthrough", "Review the main ServiceSphere workflows", onClick = onReplayWalkthrough) }
             item {

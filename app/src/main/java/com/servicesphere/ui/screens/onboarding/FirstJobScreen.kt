@@ -46,7 +46,8 @@ fun FirstJobScreen(
             ServiceLocator.quoteRepository,
             ServiceLocator.lineItemRepository,
             ServiceLocator.preferences,
-            ServiceLocator.activationTracker
+            ServiceLocator.activationTracker,
+            ServiceLocator.onboardingAnalytics
         )
     )
 ) {

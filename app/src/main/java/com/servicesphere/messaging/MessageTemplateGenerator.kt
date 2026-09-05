@@ -10,6 +10,8 @@ object MessageTemplateGenerator {
             MessageTemplateType.INVOICE_PAYMENT_REMINDER -> buildPaymentReminder(clientName, data)
             MessageTemplateType.INVOICE_OVERDUE_REMINDER -> buildOverdueReminder(clientName, data)
             MessageTemplateType.JOB_COMPLETED -> buildJobCompleted(clientName, businessName, data)
+            MessageTemplateType.APPOINTMENT_CONFIRMATION -> "Hi $clientName, this is a confirmation for your scheduled maintenance visit on ${data.jobDate ?: "the scheduled date"} at ${data.jobTime ?: "the scheduled time"}. Please let me know if access instructions or timing have changed."
+            MessageTemplateType.ADDITIONAL_WORK_DISCOVERED -> "Hi $clientName, while completing \"${data.jobTitle ?: "this job"}\", I found an additional item that may need attention. I have documented it and can provide a separate quote before carrying out any extra work."
             MessageTemplateType.THANK_YOU_REVIEW_REQUEST -> "Hi $clientName, thank you for working with $businessName. If you're happy with the service, a quick review would really help."
             MessageTemplateType.CUSTOM -> ""
         }

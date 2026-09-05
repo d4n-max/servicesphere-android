@@ -17,7 +17,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import com.servicesphere.activation.ActivationEvents
 import com.servicesphere.data.ServiceLocator
 import com.servicesphere.ui.components.ServiceSphereButton
 import com.servicesphere.ui.components.ServiceSphereLogo
@@ -32,13 +31,12 @@ fun OnboardingScreen(
 ) {
     val scope = rememberCoroutineScope()
     LaunchedEffect(Unit) {
-        ServiceLocator.activationTracker.track(ActivationEvents.ONBOARDING_STARTED)
-        ServiceLocator.analyticsTracker.onboardingStarted(source = "first_launch")
+        ServiceLocator.onboardingAnalytics.onboardingStarted()
     }
     fun markOnboardingCompleteThen(source: String, action: () -> Unit) {
         scope.launch {
             ServiceLocator.preferences.setOnboardingComplete(true)
-            ServiceLocator.analyticsTracker.onboardingCompleted(source = source, result = "completed")
+            ServiceLocator.onboardingAnalytics.onboardingCompleted(source)
             action()
         }
     }
@@ -72,11 +70,11 @@ fun OnboardingScreen(
         }
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
             ServiceSphereButton("Create my first job") {
-                ServiceLocator.activationTracker.track(ActivationEvents.FIRST_JOB_STARTED)
+                ServiceLocator.onboardingAnalytics.firstJobStarted()
                 markOnboardingCompleteThen(source = "create_first_job", action = onCreateFirstJob)
             }
             ServiceSphereOutlinedButton("Explore with a sample job", Modifier.fillMaxWidth()) {
-                ServiceLocator.activationTracker.track(ActivationEvents.ONBOARDING_DEMO_STARTED)
+                ServiceLocator.onboardingAnalytics.onboardingDemoStarted()
                 markOnboardingCompleteThen(source = "sample_job", action = onExploreSampleJob)
             }
             Text(

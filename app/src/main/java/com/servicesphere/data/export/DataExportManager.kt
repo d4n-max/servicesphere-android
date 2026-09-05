@@ -11,6 +11,9 @@ import com.servicesphere.data.local.ClientEntity
 import com.servicesphere.data.local.InvoiceEntity
 import com.servicesphere.data.local.JobEntity
 import com.servicesphere.data.local.JobPhotoEntity
+import com.servicesphere.data.local.JobChecklistItemEntity
+import com.servicesphere.data.local.JobPhotoRequirementEntity
+import com.servicesphere.data.local.CommonLineItemTemplateEntity
 import com.servicesphere.data.local.JobReminderEntity
 import com.servicesphere.data.local.LineItemEntity
 import com.servicesphere.data.local.QuoteEntity
@@ -164,6 +167,9 @@ class DataExportManager(
             database.withTransaction {
                 database.jobReminderDao().deleteAll()
                 database.jobPhotoDao().deleteAll()
+                database.jobChecklistDao().deleteAll()
+                database.jobPhotoRequirementDao().deleteAll()
+                database.commonLineItemTemplateDao().deleteAll()
                 database.signatureDao().deleteAll()
                 database.lineItemDao().deleteAll()
                 database.invoiceDao().deleteAll()
@@ -217,7 +223,10 @@ class DataExportManager(
         lineItems = database.lineItemDao().getAllLineItemsOnce(),
         jobPhotos = database.jobPhotoDao().getAllPhotosOnce(),
         signatures = database.signatureDao().getAllSignaturesOnce(),
-        jobReminders = database.jobReminderDao().getAllRemindersOnce()
+        jobReminders = database.jobReminderDao().getAllRemindersOnce(),
+        jobChecklistItems = database.jobChecklistDao().getAllOnce(),
+        jobPhotoRequirements = database.jobPhotoRequirementDao().getAllOnce(),
+        commonLineItemTemplates = database.commonLineItemTemplateDao().getAllOnce()
     )
 
     private fun buildCsv(headers: List<String>, rows: List<List<Any?>>): String = buildString {
@@ -255,6 +264,9 @@ private fun ServiceSphereExportData.toJson(): JSONObject = JSONObject()
     .put("jobPhotos", jobPhotos.toJsonArray { it.toJson() })
     .put("signatures", signatures.toJsonArray { it.toJson() })
     .put("jobReminders", jobReminders.toJsonArray { it.toJson() })
+    .put("jobChecklistItems", jobChecklistItems.toJsonArray { it.toJson() })
+    .put("jobPhotoRequirements", jobPhotoRequirements.toJsonArray { it.toJson() })
+    .put("commonLineItemTemplates", commonLineItemTemplates.toJsonArray { it.toJson() })
 
 private fun <T> List<T>.toJsonArray(transform: (T) -> JSONObject): JSONArray =
     JSONArray().also { array -> forEach { array.put(transform(it)) } }
@@ -376,3 +388,7 @@ private fun JobReminderEntity.toJson(): JSONObject = JSONObject()
     .put("hasFired", hasFired)
     .put("createdAt", createdAt)
     .put("updatedAt", updatedAt)
+
+private fun JobChecklistItemEntity.toJson(): JSONObject = JSONObject().put("id", id).put("jobId", jobId).put("text", text).put("isCompleted", isCompleted).put("sortOrder", sortOrder).put("createdAt", createdAt).put("updatedAt", updatedAt)
+private fun JobPhotoRequirementEntity.toJson(): JSONObject = JSONObject().put("id", id).put("jobId", jobId).put("label", label).putNullable("description", description).putNullable("photoId", photoId).putNullable("localUri", localUri).put("sortOrder", sortOrder).put("createdAt", createdAt).put("updatedAt", updatedAt)
+private fun CommonLineItemTemplateEntity.toJson(): JSONObject = JSONObject().put("id", id).put("description", description).putNullable("defaultUnit", defaultUnit).put("businessType", businessType).put("isCustom", isCustom).put("createdAt", createdAt).put("updatedAt", updatedAt)

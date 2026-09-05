@@ -12,15 +12,28 @@
           "package_name": "com.caretail.app"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "700916533721-khtrh8lfmboa8equkkdl67rvdk9s0q95.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyCC6ME4wse90TR7_I385dN-nAQ7zcqcfVk"
+        },
+        {
+          "current_key": "AIzaSyBsm5kBwhisSJUwdZFBf-T41dfORS4EWNA"
         }
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "700916533721-khtrh8lfmboa8equkkdl67rvdk9s0q95.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
         }
       }
     },
@@ -31,15 +44,28 @@
           "package_name": "com.learnliftai.app"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "700916533721-khtrh8lfmboa8equkkdl67rvdk9s0q95.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyCC6ME4wse90TR7_I385dN-nAQ7zcqcfVk"
+        },
+        {
+          "current_key": "AIzaSyBsm5kBwhisSJUwdZFBf-T41dfORS4EWNA"
         }
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "700916533721-khtrh8lfmboa8equkkdl67rvdk9s0q95.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
         }
       }
     },
@@ -50,15 +76,44 @@
           "package_name": "com.servicesphere.app"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "700916533721-f52s20a3ua17fehaud6p8sll9lbm58s4.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.servicesphere.app",
+            "certificate_hash": "9dbe0e6ce68c58ea388fa0000d9876e9e4b800a1"
+          }
+        },
+        {
+          "client_id": "700916533721-mpebtj0nppv3n9cq81uoqmp1li8630c3.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.servicesphere.app",
+            "certificate_hash": "6c7a73b9b737b998bb0d3534809183fa169a9703"
+          }
+        },
+        {
+          "client_id": "700916533721-khtrh8lfmboa8equkkdl67rvdk9s0q95.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyCC6ME4wse90TR7_I385dN-nAQ7zcqcfVk"
+        },
+        {
+          "current_key": "AIzaSyBsm5kBwhisSJUwdZFBf-T41dfORS4EWNA"
         }
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "700916533721-khtrh8lfmboa8equkkdl67rvdk9s0q95.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
         }
       }
     }

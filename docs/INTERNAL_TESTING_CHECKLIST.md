@@ -1,5 +1,9 @@
 # Internal Testing Checklist
 
+## Android 16 / API 36
+
+Before an API 36 release, follow the complete emulator, rotation, predictive-Back, large-screen, offline, photo, PDF, reminder, and upgrade checklist in `docs/ANDROID_16_API_36_MIGRATION.md`.
+
 ## Pre-upload
 - `assembleDebug` passes.
 - `assembleRelease` passes if used.
@@ -28,6 +32,11 @@
 - Send message.
 - Export data.
 - Delete data.
+- Local-only use without sign-in or connectivity.
+- Optional Firebase sign-in and explicit backup/sync enablement.
+- Sign out preserves local records and stops sync.
+- Firebase App Check debug-token verification on an emulator; do not record the token in test evidence.
+- Firestore and Storage App Check metrics verified for a Play internal-test build before enforcement.
 - Paywall Maybe Later.
 
 ## Google Play

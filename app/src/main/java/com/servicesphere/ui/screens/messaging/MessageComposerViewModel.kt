@@ -192,6 +192,8 @@ class MessageComposerViewModel(
             MessageTemplateType.INVOICE_PAYMENT_REMINDER -> "Payment reminder for ${invoice?.invoiceNumber ?: "your invoice"}"
             MessageTemplateType.INVOICE_OVERDUE_REMINDER -> "Overdue invoice ${invoice?.invoiceNumber ?: ""}".trim()
             MessageTemplateType.JOB_COMPLETED -> "${job?.title ?: "Your job"} completed"
+            MessageTemplateType.APPOINTMENT_CONFIRMATION -> "Appointment confirmation"
+            MessageTemplateType.ADDITIONAL_WORK_DISCOVERED -> "Additional work discovered"
             MessageTemplateType.THANK_YOU_REVIEW_REQUEST -> "Thank you from $business"
             MessageTemplateType.CUSTOM -> "Message from $business"
         }

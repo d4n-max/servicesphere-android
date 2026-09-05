@@ -91,6 +91,11 @@ Last updated: 2026-06-18
 - [ ] Rate ServiceSphere opens the Play Store listing or web fallback without crashing.
 - [ ] Help & Support FAQ expands, collapses, and scrolls correctly.
 - [ ] Replay walkthrough opens from Settings and returns safely without resetting app data.
+- [ ] Local-only use works without Firebase sign-in or network access.
+- [ ] Backup & Sync clearly states that the account, backup, and sync are optional.
+- [ ] Signing out stops sync, preserves local records, and does not claim to delete cloud data.
+- [ ] With a Firebase debug token registered, a manual backup verifies App Check and completes Firestore/Storage requests.
+- [ ] Do not claim restore or cloud-data deletion is available unless the final flow has been implemented and verified.
 
 ## Visual QA
 

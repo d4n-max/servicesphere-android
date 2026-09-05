@@ -6,6 +6,7 @@ import com.servicesphere.BuildConfig
 import com.servicesphere.activation.ActivationTracker
 import com.servicesphere.activation.FirebaseActivationTracker
 import com.servicesphere.analytics.AnalyticsTracker
+import com.servicesphere.analytics.OnboardingAnalytics
 import com.servicesphere.billing.MockBillingService
 import com.servicesphere.billing.FeatureGateManager
 import com.servicesphere.billing.RevenueCatManager
@@ -16,6 +17,8 @@ import com.servicesphere.data.local.DemoDataSeeder
 import com.servicesphere.data.local.MIGRATION_1_2
 import com.servicesphere.data.local.MIGRATION_2_3
 import com.servicesphere.data.local.MIGRATION_3_4
+import com.servicesphere.data.local.MIGRATION_4_5
+import com.servicesphere.data.local.MIGRATION_5_6
 import com.servicesphere.data.export.DataExportManager
 import com.servicesphere.data.preferences.UserPreferences
 import com.servicesphere.data.repository.BusinessRepository
@@ -25,6 +28,9 @@ import com.servicesphere.data.repository.InvoiceRepository
 import com.servicesphere.data.repository.JobPhotoRepository
 import com.servicesphere.data.repository.JobReminderRepository
 import com.servicesphere.data.repository.JobRepository
+import com.servicesphere.data.repository.JobChecklistRepository
+import com.servicesphere.data.repository.JobPhotoRequirementRepository
+import com.servicesphere.data.repository.CommonLineItemTemplateRepository
 import com.servicesphere.data.repository.LineItemRepository
 import com.servicesphere.data.repository.QuoteRepository
 import com.servicesphere.data.repository.ServiceSphereRepository
@@ -37,8 +43,11 @@ import com.servicesphere.review.ReviewPromptManager
 import com.servicesphere.share.AndroidShareService
 import com.servicesphere.share.ShareService
 import com.servicesphere.reminders.JobReminderScheduler
+import com.servicesphere.sync.SyncOutbox
 
 object ServiceLocator {
+    lateinit var appContext: Context
+        private set
     lateinit var database: AppDatabase
         private set
     lateinit var preferences: UserPreferences
@@ -58,6 +67,9 @@ object ServiceLocator {
     lateinit var lineItemRepository: LineItemRepository
         private set
     lateinit var jobPhotoRepository: JobPhotoRepository
+    lateinit var jobChecklistRepository: JobChecklistRepository
+    lateinit var jobPhotoRequirementRepository: JobPhotoRequirementRepository
+    lateinit var commonLineItemTemplateRepository: CommonLineItemTemplateRepository
         private set
     lateinit var jobReminderRepository: JobReminderRepository
         private set
@@ -89,26 +101,35 @@ object ServiceLocator {
         private set
     lateinit var analyticsTracker: AnalyticsTracker
         private set
+    lateinit var onboardingAnalytics: OnboardingAnalytics
+        private set
+    lateinit var syncOutbox: SyncOutbox
+        private set
     private lateinit var seeder: DemoDataSeeder
 
     fun init(context: Context) {
         if (::preferences.isInitialized) return
+        appContext = context.applicationContext
         database = Room.databaseBuilder(
             context.applicationContext,
             AppDatabase::class.java,
             "servicesphere.db"
-        ).addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4).build()
+        ).addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6).build()
         preferences = UserPreferences(context)
+        syncOutbox = SyncOutbox(context.applicationContext)
         repository = FakeServiceSphereRepository()
-        businessRepository = BusinessRepository(database.businessProfileDao())
-        clientRepository = ClientRepository(database.clientDao())
-        jobRepository = JobRepository(database.jobDao())
-        quoteRepository = QuoteRepository(database.quoteDao())
-        invoiceRepository = InvoiceRepository(database.invoiceDao())
-        lineItemRepository = LineItemRepository(database.lineItemDao())
-        jobPhotoRepository = JobPhotoRepository(database.jobPhotoDao())
-        jobReminderRepository = JobReminderRepository(database.jobReminderDao())
-        signatureRepository = SignatureRepository(database.signatureDao())
+        businessRepository = BusinessRepository(database.businessProfileDao(), syncOutbox)
+        clientRepository = ClientRepository(database.clientDao(), syncOutbox)
+        jobRepository = JobRepository(database.jobDao(), syncOutbox, database.jobChecklistDao(), database.jobPhotoRequirementDao())
+        quoteRepository = QuoteRepository(database.quoteDao(), syncOutbox)
+        invoiceRepository = InvoiceRepository(database.invoiceDao(), syncOutbox)
+        lineItemRepository = LineItemRepository(database.lineItemDao(), syncOutbox)
+        jobPhotoRepository = JobPhotoRepository(database.jobPhotoDao(), syncOutbox)
+        jobChecklistRepository = JobChecklistRepository(database.jobChecklistDao())
+        jobPhotoRequirementRepository = JobPhotoRequirementRepository(database.jobPhotoRequirementDao())
+        commonLineItemTemplateRepository = CommonLineItemTemplateRepository(database.commonLineItemTemplateDao())
+        jobReminderRepository = JobReminderRepository(database.jobReminderDao(), syncOutbox)
+        signatureRepository = SignatureRepository(database.signatureDao(), syncOutbox)
         workflowRepository = WorkflowRepository(database)
         documentLifecycleRepository = DocumentLifecycleRepository(database)
         reminderScheduler = JobReminderScheduler(context.applicationContext)
@@ -138,6 +159,7 @@ object ServiceLocator {
         share = AndroidShareService()
         analyticsTracker = AnalyticsTracker.create(context.applicationContext)
         activationTracker = FirebaseActivationTracker.create(context.applicationContext, preferences)
+        onboardingAnalytics = OnboardingAnalytics(analyticsTracker, activationTracker)
         reviewPromptManager = ReviewPromptManager(preferences)
         dataExportManager = DataExportManager(
             context = context.applicationContext,

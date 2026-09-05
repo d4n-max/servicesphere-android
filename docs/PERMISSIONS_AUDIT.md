@@ -17,7 +17,7 @@ Camera hardware is declared optional with:
 ```
 
 ### `android.permission.INTERNET`
-Used for RevenueCat/subscription support when configured. Core clients, jobs, quotes, invoices, photos, signatures, PDFs, exports, and delete flows remain local/offline-first.
+Used for optional Firebase Authentication, Firestore, Storage, cloud backup/sync, and RevenueCat support when configured. Core records remain local/offline-first; cloud account, backup, and sync are optional. No broad storage permission is required.
 
 ### `android.permission.POST_NOTIFICATIONS`
 Used for job reminders on Android 13+. The app checks notification permission before posting reminder notifications.

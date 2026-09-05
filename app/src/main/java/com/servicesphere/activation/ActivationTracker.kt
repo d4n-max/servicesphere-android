@@ -10,6 +10,8 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 interface ActivationTracker {
     fun track(event: String, params: Map<String, String> = emptyMap())
@@ -85,14 +87,20 @@ class FirebaseActivationTracker(
 
 class AnalyticsEventOnceGuard(private val onceStore: AnalyticsOnceStore) {
     suspend fun runIfFirst(event: String, action: () -> Unit): Boolean {
-        if (!onceStore.markAnalyticsEventTrackedOnce(event)) return false
-        action()
-        return true
+        return firstEventMutex.withLock {
+            if (onceStore.isAnalyticsEventTracked(event)) return@withLock false
+            action()
+            onceStore.markAnalyticsEventTracked(event)
+            true
+        }
+    }
+
+    private companion object {
+        val firstEventMutex = Mutex()
     }
 }
 
 object ActivationEvents {
-    const val ONBOARDING_STARTED = "onboarding_started"
     const val FIRST_JOB_STARTED = "first_job_started"
     const val FIRST_CLIENT_CREATED = "first_client_created"
     const val FIRST_JOB_CREATED = "first_job_created"
@@ -105,10 +113,10 @@ object ActivationEvents {
     const val DATA_EXPORT_CREATED = "data_export_created"
     const val ACTIVATION_FIRST_JOB_ORGANIZED = "activation_first_job_organized"
     const val ONBOARDING_DEMO_STARTED = "onboarding_demo_started"
+    const val ONBOARDING_DEMO_COMPLETED = "onboarding_demo_completed"
     const val ONBOARDING_DEMO_TO_REAL_JOB_STARTED = "onboarding_demo_to_real_job_started"
     const val BUSINESS_SETUP_PROMPT_SEEN = "business_setup_prompt_seen"
     const val BUSINESS_SETUP_STARTED = "business_setup_started"
-    const val BUSINESS_SETUP_SKIPPED = "business_setup_skipped"
 }
 
 object ActivationParams {

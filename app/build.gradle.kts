@@ -10,14 +10,14 @@ import java.util.Properties
 
 android {
     namespace = "com.servicesphere"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.servicesphere.app"
         minSdk = 26
-        targetSdk = 35
-        versionCode = 6
-        versionName = "1.0.1"
+        targetSdk = 36
+        versionCode = 10
+        versionName = "1.0.4"
         val localProperties = Properties().apply {
             val file = rootProject.file("local.properties")
             if (file.exists()) file.inputStream().use(::load)
@@ -81,5 +81,32 @@ dependencies {
     implementation(libs.play.review.ktx)
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.analytics)
+    implementation(libs.firebase.auth)
+    implementation(libs.firebase.firestore)
+    implementation(libs.firebase.storage)
+    implementation(libs.firebase.appcheck)
+    implementation(libs.play.services.auth)
     testImplementation(libs.junit)
+    testImplementation(libs.kotlinx.coroutines.test)
+    androidTestImplementation(libs.androidx.junit)
+    androidTestImplementation(libs.androidx.espresso.core)
+    debugImplementation(libs.firebase.appcheck.debug)
+    releaseImplementation(libs.firebase.appcheck.playintegrity)
+}
+
+tasks.register("verifyReleaseAppCheckProvider") {
+    group = "verification"
+    description = "Fails when a release artifact can resolve the Firebase App Check debug provider."
+    doLast {
+        val releaseArtifacts = configurations.getByName("releaseRuntimeClasspath")
+            .resolvedConfiguration.resolvedArtifacts
+            .map { it.moduleVersion.id.name }
+        check(releaseArtifacts.none { it.contains("firebase-appcheck-debug") }) {
+            "The Firebase App Check debug provider must never be packaged in release."
+        }
+        val releaseInitializer = file("src/release/java/com/servicesphere/appcheck/AppCheckInitializer.kt").readText()
+        check("PlayIntegrityAppCheckProviderFactory" in releaseInitializer && "DebugAppCheckProviderFactory" !in releaseInitializer) {
+            "Release App Check initializer must use Play Integrity only."
+        }
+    }
 }

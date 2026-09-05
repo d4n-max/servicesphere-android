@@ -1,7 +1,7 @@
 # Production Readiness
 
 ## Current State
-ServiceSphere is suitable for Google Play Internal Testing preparation. The app has offline-first local records, onboarding, business setup, clients, jobs, quotes, invoices, PDFs, photo proof, signatures, reminders, follow-up messages, free/pro gates, data export, and delete data flows.
+ServiceSphere is suitable for Google Play Internal Testing preparation. It remains offline-first and has optional Firebase Authentication, Firestore, Storage, cloud backup, and sync foundations. Users can continue using local records without an account or network connection.
 
 ## Prepared for Internal Testing Setup
 - Debug build compiles.
@@ -24,6 +24,8 @@ ServiceSphere is suitable for Google Play Internal Testing preparation. The app 
 - Physical device QA should be completed.
 - Accessibility and PDF visual QA should be completed with real devices and realistic records.
 - Play Console declarations must be completed manually.
+- Firebase OAuth, Firestore, Storage, App Check, and Play Integrity must be configured and verified manually before optional cloud features are exposed to production users.
+- Full restore and cloud-data deletion are not production-ready; do not advertise them until implemented and verified.
 
 ## Operational Notes
 - Do not add keystore files, passwords, or private API keys to source control.

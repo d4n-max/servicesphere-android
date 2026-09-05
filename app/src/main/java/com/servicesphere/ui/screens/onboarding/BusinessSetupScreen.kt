@@ -157,7 +157,7 @@ private fun BusinessBasicsStep(state: BusinessSetupUiState, viewModel: BusinessS
                     FilterChip(
                         selected = state.tradeType == option,
                         onClick = { viewModel.onTradeTypeSelected(option) },
-                        label = { Text(option) }
+                        label = { Text(if (option == "HANDYMAN_MAINTENANCE") "Handyman & Maintenance (Recommended)" else "General Field Service") }
                     )
                 }
             }

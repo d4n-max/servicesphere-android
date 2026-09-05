@@ -7,6 +7,8 @@ import com.servicesphere.domain.model.InvoiceStatus
 import com.servicesphere.domain.model.JobStatus
 import com.servicesphere.domain.model.QuoteStatus
 import java.util.UUID
+import com.servicesphere.sync.SyncOperationState
+import com.servicesphere.sync.SyncOperationType
 
 private fun nowMillis(): Long = System.currentTimeMillis()
 private fun uuid(): String = UUID.randomUUID().toString()
@@ -218,4 +220,70 @@ data class SignatureEntity(
     val signedBy: String? = null,
     val approvalText: String? = null,
     val createdAt: Long = nowMillis()
+)
+
+@Entity(tableName = "job_checklist_items", indices = [Index("jobId"), Index(value = ["jobId", "sortOrder"])])
+data class JobChecklistItemEntity(
+    @PrimaryKey val id: String = uuid(),
+    val jobId: String,
+    val text: String,
+    val isCompleted: Boolean = false,
+    val sortOrder: Int = 0,
+    val createdAt: Long = nowMillis(),
+    val updatedAt: Long = nowMillis()
+)
+
+@Entity(tableName = "job_photo_requirements", indices = [Index("jobId"), Index("photoId"), Index(value = ["jobId", "sortOrder"])])
+data class JobPhotoRequirementEntity(
+    @PrimaryKey val id: String = uuid(),
+    val jobId: String,
+    val label: String,
+    val description: String? = null,
+    val photoId: String? = null,
+    val localUri: String? = null,
+    val sortOrder: Int = 0,
+    val createdAt: Long = nowMillis(),
+    val updatedAt: Long = nowMillis()
+)
+
+@Entity(tableName = "common_line_item_templates", indices = [Index("businessType"), Index("isCustom")])
+data class CommonLineItemTemplateEntity(
+    @PrimaryKey val id: String = uuid(),
+    val description: String,
+    val defaultUnit: String? = null,
+    val businessType: String = "HANDYMAN_MAINTENANCE",
+    val isCustom: Boolean = true,
+    val createdAt: Long = nowMillis(),
+    val updatedAt: Long = nowMillis()
+)
+
+/** Durable outbox. Payload is intentionally not stored here: the worker reads the current Room row. */
+@Entity(
+    tableName = "sync_operations",
+    indices = [Index(value = ["entityType", "entityId"], unique = true), Index("state"), Index("nextAttemptAt")]
+)
+data class SyncOperationEntity(
+    @PrimaryKey val id: String = uuid(),
+    val entityType: String,
+    val entityId: String,
+    val operation: String,
+    val payloadJson: String? = null,
+    val dependsOnEntityId: String? = null,
+    val state: String = SyncOperationState.PENDING.name,
+    val attemptCount: Int = 0,
+    val nextAttemptAt: Long = nowMillis(),
+    val lastErrorCategory: String? = null,
+    val createdAt: Long = nowMillis(),
+    val updatedAt: Long = nowMillis()
+)
+
+@Entity(tableName = "sync_conflicts", indices = [Index("entityType"), Index("entityId")])
+data class SyncConflictEntity(
+    @PrimaryKey val id: String = uuid(),
+    val entityType: String,
+    val entityId: String,
+    val localUpdatedAt: Long,
+    val remoteUpdatedAt: Long,
+    val createdAt: Long = nowMillis(),
+    val resolution: String = "ACTION_REQUIRED"
 )

@@ -6,6 +6,9 @@ import com.servicesphere.data.local.ClientEntity
 import com.servicesphere.data.local.InvoiceEntity
 import com.servicesphere.data.local.JobEntity
 import com.servicesphere.data.local.JobPhotoEntity
+import com.servicesphere.data.local.JobChecklistItemEntity
+import com.servicesphere.data.local.JobPhotoRequirementEntity
+import com.servicesphere.data.local.CommonLineItemTemplateEntity
 import com.servicesphere.data.local.JobReminderEntity
 import com.servicesphere.data.local.LineItemEntity
 import com.servicesphere.data.local.QuoteEntity
@@ -24,6 +27,9 @@ data class ServiceSphereExportData(
     val jobPhotos: List<JobPhotoEntity>,
     val signatures: List<SignatureEntity>,
     val jobReminders: List<JobReminderEntity>
+    , val jobChecklistItems: List<JobChecklistItemEntity>
+    , val jobPhotoRequirements: List<JobPhotoRequirementEntity>
+    , val commonLineItemTemplates: List<CommonLineItemTemplateEntity>
 )
 
 data class ExportResult(

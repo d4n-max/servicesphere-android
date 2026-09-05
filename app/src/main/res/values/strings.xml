@@ -1,4 +1,6 @@
 <resources>
+    <!-- Populate from the OAuth web client configured in Firebase before enabling production sign-in. -->
+    <string name="firebase_google_web_client_id" translatable="false"></string>
     <string name="app_name">ServiceSphere</string>
     <string name="tagline">Your Complete Field Service Ecosystem</string>
 </resources>

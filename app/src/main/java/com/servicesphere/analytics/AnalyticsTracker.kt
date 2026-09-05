@@ -8,12 +8,12 @@ import com.servicesphere.BuildConfig
 
 class AnalyticsTracker private constructor(
     private val firebaseAnalytics: FirebaseAnalytics
-) {
-    fun onboardingStarted(source: String) {
+) : OnboardingFunnelTracker {
+    override fun onboardingStarted(source: String) {
         logEvent(Events.ONBOARDING_STARTED, Params.SOURCE to source)
     }
 
-    fun onboardingCompleted(source: String, result: String) {
+    override fun onboardingCompleted(source: String, result: String) {
         logEvent(Events.ONBOARDING_COMPLETED, Params.SOURCE to source, Params.RESULT to result)
     }
 
@@ -57,6 +57,8 @@ class AnalyticsTracker private constructor(
     fun workflowConversion(event: String, sourceScreen: String, result: String? = null) {
         logEvent(event, Params.SOURCE to sourceScreen, Params.RESULT to result)
     }
+
+    fun handymanPackEvent(event: String, source: String, result: String? = null) = logEvent(event, Params.SOURCE to source, Params.RESULT to result)
 
     fun screenView(screen: String, source: String? = null) {
         val bundle = Bundle().apply {
@@ -112,6 +114,13 @@ class AnalyticsTracker private constructor(
         const val TODAY_DIRECTIONS_OPENED = "today_directions_opened"
         const val TODAY_INVOICE_FOLLOWUP_STARTED = "today_invoice_followup_started"
         const val TODAY_QUOTE_FOLLOWUP_STARTED = "today_quote_followup_started"
+        const val BUSINESS_SPECIALIZATION_SELECTED = "business_specialization_selected"
+        const val JOB_TEMPLATE_PICKER_OPENED = "job_template_picker_opened"
+        const val JOB_TEMPLATE_APPLIED = "job_template_applied"
+        const val JOB_CHECKLIST_ITEM_COMPLETED = "job_checklist_item_completed"
+        const val JOB_PHOTO_REQUIREMENT_FILLED = "job_photo_requirement_filled"
+        const val COMMON_LINE_ITEM_ADDED = "common_line_item_added"
+        const val CUSTOM_LINE_ITEM_TEMPLATE_SAVED = "custom_line_item_template_saved"
     }
 
     object Params {

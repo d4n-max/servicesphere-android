@@ -77,6 +77,7 @@ import com.servicesphere.ui.screens.signatures.SignatureCaptureScreen
 import com.servicesphere.ui.screens.settings.BusinessProfileScreen
 import com.servicesphere.ui.screens.settings.CurrencyTaxSettingsScreen
 import com.servicesphere.ui.screens.settings.DataExportScreen
+import com.servicesphere.ui.screens.settings.BackupSyncScreen
 import com.servicesphere.ui.screens.settings.DocumentSettingsScreen
 import com.servicesphere.ui.screens.settings.ReminderSettingsScreen
 import com.servicesphere.ui.screens.settings.SettingsScreen
@@ -287,6 +288,7 @@ fun ServiceSphereApp(initialJobId: String? = null) {
                         onReminderSettings = { navController.navigate(Route.ReminderSettings.path) },
                         onSubscription = { navController.navigate(paywallRoute("settings_subscription")) },
                         onDataPrivacy = { navController.navigate(Route.DataPrivacy.path) },
+                        onBackupSync = { navController.navigate(Route.BackupSync.path) },
                         onReplayWalkthrough = { navController.navigate(walkthroughRoute("settings")) }
                     )
                 }
@@ -670,6 +672,9 @@ fun ServiceSphereApp(initialJobId: String? = null) {
                         )
                     }
                 }
+                composable(Route.BackupSync.path) {
+                    BackupSyncScreen(onBack = { navController.popBackStack() })
+                }
                 composable(
                     route = Route.EditInvoice.path,
                     arguments = listOf(navArgument("invoiceId") { type = NavType.StringType })
@@ -853,6 +858,7 @@ private fun topBarTitle(route: String?): String = when (route) {
     Route.DocumentSettings.path -> "Document Settings"
     Route.ReminderSettings.path -> "Reminders"
     Route.DataPrivacy.path -> "Data & Privacy"
+    Route.BackupSync.path -> "Backup & Sync"
     Route.ComposeMessage.path -> "Message Client"
     Route.Paywall.path -> "ServiceSphere Pro"
     Route.CreateJob.path -> "New Job"
@@ -888,6 +894,7 @@ private fun String?.toAnalyticsScreenName(): String? = when (this) {
     Route.DocumentSettings.path -> "document_settings"
     Route.ReminderSettings.path -> "reminder_settings"
     Route.DataPrivacy.path -> "data_privacy"
+    Route.BackupSync.path -> "backup_sync"
     Route.ComposeMessage.path -> "compose_message"
     Route.Paywall.path -> "paywall"
     Route.CreateJob.path -> "create_job"

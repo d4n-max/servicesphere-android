@@ -12,11 +12,16 @@ import androidx.room.RoomDatabase
         InvoiceEntity::class,
         LineItemEntity::class,
         JobPhotoEntity::class,
+        JobChecklistItemEntity::class,
+        JobPhotoRequirementEntity::class,
+        CommonLineItemTemplateEntity::class,
         SignatureEntity::class,
         JobReminderEntity::class,
-        DocumentActivityEntity::class
+        DocumentActivityEntity::class,
+        SyncOperationEntity::class,
+        SyncConflictEntity::class
     ],
-    version = 4,
+    version = 6,
     exportSchema = true
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -28,6 +33,11 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun invoiceDao(): InvoiceDao
     abstract fun lineItemDao(): LineItemDao
     abstract fun jobPhotoDao(): JobPhotoDao
+    abstract fun jobChecklistDao(): JobChecklistDao
+    abstract fun jobPhotoRequirementDao(): JobPhotoRequirementDao
+    abstract fun commonLineItemTemplateDao(): CommonLineItemTemplateDao
     abstract fun signatureDao(): SignatureDao
     abstract fun documentActivityDao(): DocumentActivityDao
+    abstract fun syncOperationDao(): SyncOperationDao
+    abstract fun syncConflictDao(): SyncConflictDao
 }
