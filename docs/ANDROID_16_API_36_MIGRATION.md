@@ -3,9 +3,9 @@
 ## SDK and version change
 
 - Previous: `compileSdk 35`, `targetSdk 35`, `minSdk 26`, version `7 (1.0.1)`.
-- Current: `compileSdk 36`, `targetSdk 36`, `minSdk 26`, version `9 (1.0.3)`.
+- Current: `compileSdk 36`, `targetSdk 36`, `minSdk 26`, version `10 (1.0.4)`.
 
-`9` is the next repository version code. Confirm it is greater than the highest code already uploaded in Play Console before upload; the repository cannot prove Play Console history.
+`10` is the current repository version code. Confirm it is greater than the highest code already uploaded in Play Console before upload; the repository cannot prove Play Console history.
 
 ## Toolchain audit
 
@@ -18,7 +18,7 @@
 
 ## Android 16 behavior audit
 
-- Edge-to-edge: no `windowOptOutEdgeToEdgeEnforcement` use exists. The app shell uses `Scaffold` content padding; form/detail screens use navigation and IME padding where required.
+- Edge-to-edge: no `windowOptOutEdgeToEdgeEnforcement` use exists (the opt-out is ignored when targeting 36). `MainActivity` calls `enableEdgeToEdge()` with dark system-bar icons, the custom `ServiceSphereTopBar` pads itself below the status bar, and the `NavHost` consumes the `Scaffold` insets so form screens' `navigationBarsPadding()`/`imePadding()` are not applied twice. Before December 2026 the custom top bar drew under the status bar on Android 15+ and the status-bar icons were white on a white surface.
 - Predictive Back: no `Activity.onBackPressed`, `OnBackPressedDispatcher`, or `KEYCODE_BACK` interception exists. The one Compose `BackHandler` (walkthrough) uses the supported AndroidX API.
 - Large screens: no manifest orientation, resizability, or aspect-ratio restrictions are declared. No temporary restricted-resizability opt-out was added.
 - Photos: uses `PickVisualMedia` plus `TakePicture` with an app-managed FileProvider URI; no broad media/storage permission is declared.
@@ -66,4 +66,4 @@ Record the exact outcomes with the release artifact. `connectedDebugAndroidTest`
 
 ## Release instructions and limitations
 
-The Gradle project intentionally contains no release signing configuration, keystore, passwords, or Play upload-key material. A signed AAB can only be produced after the owner supplies the private signing configuration through Android Studio or secure local configuration. Confirm the upload key and that version code 9 exceeds every Play Console upload, then upload first to Internal or Closed Testing. A signed API 36 AAB is not itself proof that the Play policy warning is resolved; publish to the required Play track and confirm its status in Play Console.
+The Gradle project intentionally contains no release signing configuration, keystore, passwords, or Play upload-key material. A signed AAB can only be produced after the owner supplies the private signing configuration through Android Studio or secure local configuration. Confirm the upload key and that version code 10 exceeds every Play Console upload, then upload first to Internal or Closed Testing. A signed API 36 AAB is not itself proof that the Play policy warning is resolved; publish to the required Play track and confirm its status in Play Console.
