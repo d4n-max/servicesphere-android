@@ -31,6 +31,8 @@ fun BackupSyncScreen(onBack: () -> Unit) {
     Scaffold(topBar = { TopAppBar(title = { Text("Backup & Sync") }, navigationIcon = { TextButton(onClick = onBack) { Text("Back") } }) }) { padding ->
         LazyColumn(Modifier.padding(padding).padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             item { Text("Optional cloud protection", style = MaterialTheme.typography.headlineSmall); Text("ServiceSphere works offline. Enable cloud backup only when you choose.") }
+            // Shown near the top so sign-in/backup feedback is visible without scrolling.
+            message?.let { item { AssistChip(onClick = { message = null }, label = { Text(it) }) } }
             item { ElevatedCard { Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text("Account", style = MaterialTheme.typography.titleMedium)
                 Text(auth.signedInEmail ?: "Not signed in")
@@ -50,7 +52,6 @@ fun BackupSyncScreen(onBack: () -> Unit) {
                 Button(enabled = auth.isSignedIn && !busy, onClick = { scope.launch { busy = true; backup.backUpNow().onSuccess { message = "Backup completed." }.onFailure { message = "Backup failed. Local records are safe; you can try again." }; busy = false } }) { if (busy) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp) else Text("Back up now") }
                 Text("Backups include structured records. Photos and signatures are uploaded separately when sync is enabled.", style = MaterialTheme.typography.bodySmall)
             } } }
-            message?.let { item { AssistChip(onClick = { message = null }, label = { Text(it) }) } }
         }
     }
 }

@@ -12,7 +12,7 @@ class FirebaseAuthRepository(private val auth: FirebaseAuth = FirebaseAuth.getIn
     val signedInEmail: String? get() = auth.currentUser?.email
     val isSignedIn: Boolean get() = auth.currentUser != null
     fun signInIntent(context: Context): Intent = GoogleSignIn.getClient(context, GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN)
-        .requestIdToken(context.getString(com.servicesphere.R.string.firebase_google_web_client_id).also { require(it.isNotBlank()) { "Google sign-in is not configured for this build." } }).requestEmail().build()).signInIntent
+        .requestIdToken(context.getString(com.servicesphere.R.string.default_web_client_id).also { require(it.isNotBlank()) { "Google sign-in is not configured for this build." } }).requestEmail().build()).signInIntent
 
     suspend fun completeGoogleSignIn(data: Intent?): Result<Unit> = runCatching {
         val account = GoogleSignIn.getSignedInAccountFromIntent(data).result
