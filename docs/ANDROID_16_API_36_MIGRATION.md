@@ -3,9 +3,9 @@
 ## SDK and version change
 
 - Previous: `compileSdk 35`, `targetSdk 35`, `minSdk 26`, version `7 (1.0.1)`.
-- Current: `compileSdk 36`, `targetSdk 36`, `minSdk 26`, version `10 (1.0.4)`.
+- Current: `compileSdk 36`, `targetSdk 36`, `minSdk 26`, version `11 (1.0.5)`.
 
-`10` is the current repository version code. Confirm it is greater than the highest code already uploaded in Play Console before upload; the repository cannot prove Play Console history.
+`11` is the current repository version code. Confirm it is greater than the highest code already uploaded in Play Console before upload; the repository cannot prove Play Console history.
 
 ## Toolchain audit
 
@@ -66,4 +66,4 @@ Record the exact outcomes with the release artifact. `connectedDebugAndroidTest`
 
 ## Release instructions and limitations
 
-The Gradle project intentionally contains no release signing configuration, keystore, passwords, or Play upload-key material. A signed AAB can only be produced after the owner supplies the private signing configuration through Android Studio or secure local configuration. Confirm the upload key and that version code 10 exceeds every Play Console upload, then upload first to Internal or Closed Testing. A signed API 36 AAB is not itself proof that the Play policy warning is resolved; publish to the required Play track and confirm its status in Play Console.
+The Gradle project intentionally contains no release signing configuration, keystore, passwords, or Play upload-key material. A signed AAB can only be produced after the owner supplies the private signing configuration through Android Studio or secure local configuration. Confirm the upload key and that version code 11 exceeds every Play Console upload, then upload first to Internal or Closed Testing. A signed API 36 AAB is not itself proof that the Play policy warning is resolved; publish to the required Play track and confirm its status in Play Console.

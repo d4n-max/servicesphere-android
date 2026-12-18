@@ -6,7 +6,7 @@ Static review of `main` at `2f6ebde` (version 10 / 1.0.4, compile/target SDK 36)
 
 - The code already targets API 36 (`app/build.gradle.kts`: `compileSdk = 36`, `targetSdk = 36`, since commit `ef018bf`).
 - Play Console reports the highest non-compliant target as API 35, so a bundle built before that commit is still live on at least one track (production most likely).
-- Fix: upload a signed AAB built from this repository (targetSdk 36) and roll it out to **production**. A testing-track release alone does not clear the warning. If version code 10 is already uploaded, the next upload needs 11 or higher.
+- Fix: upload a signed AAB built from this repository (targetSdk 36) and roll it out to **production**. A testing-track release alone does not clear the warning. The repository is now on version code 11 / 1.0.5 for this production release.
 - Deadline: from 31 Aug 2026 Play blocks updates for apps that don't meet the target-API requirement.
 
 ## Fixed in this branch
