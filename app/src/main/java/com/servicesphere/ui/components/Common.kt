@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -255,7 +256,7 @@ fun QuickActionButton(label: String, icon: ImageVector, primary: Boolean = false
 fun ServiceSphereTopBar(title: String, modifier: Modifier = Modifier) {
     Surface(modifier = modifier.fillMaxWidth(), color = ServiceSphereSurface, shadowElevation = 2.dp) {
         Row(
-            modifier = Modifier.height(64.dp).padding(horizontal = 16.dp),
+            modifier = Modifier.statusBarsPadding().height(64.dp).padding(horizontal = 16.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
         ) {

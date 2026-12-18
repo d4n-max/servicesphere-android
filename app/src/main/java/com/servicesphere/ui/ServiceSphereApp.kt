@@ -7,6 +7,7 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.widget.Toast
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
@@ -158,7 +159,7 @@ fun ServiceSphereApp(initialJobId: String? = null) {
             NavHost(
                 navController = navController,
                 startDestination = Route.Splash.path,
-                modifier = Modifier.padding(padding)
+                modifier = Modifier.padding(padding).consumeWindowInsets(padding)
             ) {
                 composable(Route.Splash.path) {
                     LaunchedEffect(Unit) {
