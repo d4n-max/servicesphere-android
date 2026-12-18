@@ -31,8 +31,15 @@ android {
     buildTypes {
         release {
             isDebuggable = false
-            isMinifyEnabled = false
-            isShrinkResources = false
+            // R8: shrink, optimize and obfuscate release code (Play "DEX code
+            // optimization" requirement). The R8 mapping file is packaged in the AAB
+            // so Play Console can deobfuscate crash and ANR stack traces.
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro"
+            )
         }
     }
 

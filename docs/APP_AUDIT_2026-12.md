@@ -21,7 +21,7 @@ Static review of `main` at `2f6ebde` (version 10 / 1.0.4, compile/target SDK 36)
 ## Recommendations (not changed)
 
 - **Auto Backup rules are not wired.** `backup_rules.xml` and `data_extraction_rules.xml` exist but the manifest doesn't reference them and both are empty templates. With `allowBackup="true"`, Android backs up the whole app (Room DB with client data, DataStore, files) to the user's Google Drive. That's arguably useful, but it should be a deliberate choice: either wire the files with explicit includes/excludes or set `allowBackup="false"` and rely on in-app export/Firebase sync.
-- **R8 is off for release** (`isMinifyEnabled = false`). Turning on minify + resource shrinking would cut the download size noticeably. It needs keep-rule testing for Room, RevenueCat and Firebase, so do it in its own release.
+- **R8 enabled for release (Dec 2026).** Play flagged "DEX code optimization below threshold — Obfuscation 0%" on 10 (1.0.4), fix by Feb 2027. Release now uses `isMinifyEnabled = true`, `isShrinkResources = true` and `proguard-android-optimize.txt`; see `app/proguard-rules.pro`. Smoke-test the release build before upload (see the PR test plan).
 - **Toolchain age.** Kotlin 2.0.21, Compose BOM 2024.12, Firebase BoM 33.7, Room 2.6.1 all still work on API 36, but they're a year+ old. Plan one upgrade pass (Kotlin 2.2.x → Compose BOM 2025.x → Firebase BoM 34) rather than piecemeal bumps.
 - `RELEASE_NOTES.md` has no 1.0.4 entry.
 - Repo root holds many QA screenshots/UI dumps; consider moving them to `docs/qa/` or out of git.

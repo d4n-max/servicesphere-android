@@ -1,21 +1,18 @@
-# Add project specific ProGuard rules here.
-# You can control the set of applied configuration files using the
-# proguardFiles setting in build.gradle.
+# ServiceSphere release R8 rules.
 #
-# For more details, see
-#   http://developer.android.com/guide/developing/tools/proguard.html
+# Room, WorkManager, Firebase, Play Services, RevenueCat, Coil, DataStore and
+# Compose ship their own consumer rules. The app uses no reflection-based
+# serialization: exports, backups and sync payloads are built by hand with
+# org.json and Firestore maps, so data classes do not need keep rules.
 
-# If your project uses WebView with JS, uncomment the following
-# and specify the fully qualified class name to the JavaScript interface
-# class:
-#-keepclassmembers class fqcn.of.javascript.interface.for.webview {
-#   public *;
-#}
+# Readable stack traces in Play Console (mapping.txt is bundled in the AAB).
+-keepattributes SourceFile,LineNumberTable
+-renamesourcefileattribute SourceFile
 
-# Uncomment this to preserve the line number information for
-# debugging stack traces.
-#-keepattributes SourceFile,LineNumberTable
-
-# If you keep the line number information, uncomment this to
-# hide the original source file name.
-#-renamesourcefileattribute SourceFile
+# WorkManager stores worker class names in its own database. Reminders and
+# sync work enqueued by an older (non-obfuscated) build must still resolve
+# after the upgrade, so worker class names must never be renamed.
+# (WorkManager's consumer rules already do this; kept explicit on purpose.)
+-keep class com.servicesphere.** extends androidx.work.ListenableWorker {
+    public <init>(android.content.Context, androidx.work.WorkerParameters);
+}
