@@ -31,6 +31,13 @@ android {
     buildTypes {
         release {
             isDebuggable = false
+            // Local testing only: `.\gradlew.bat installRelease -PreleaseDebugSigning=true`
+            // signs the R8 release build with the debug key so it can be installed on an
+            // emulator. Play rejects debug-signed bundles, and the real AAB is still signed
+            // with the upload key via Android Studio > Generate Signed Bundle.
+            if (providers.gradleProperty("releaseDebugSigning").orNull == "true") {
+                signingConfig = signingConfigs.getByName("debug")
+            }
             // R8: shrink, optimize and obfuscate release code (Play "DEX code
             // optimization" requirement). The R8 mapping file is packaged in the AAB
             // so Play Console can deobfuscate crash and ANR stack traces.
