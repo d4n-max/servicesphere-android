@@ -26,7 +26,7 @@ fun BackupSyncScreen(onBack: () -> Unit) {
     val lastSize by ServiceLocator.preferences.cloudBackupLastSizeBytes.collectAsState(initial = null)
     var busy by remember { mutableStateOf(false) }; var message by remember { mutableStateOf<String?>(null) }
     val signIn = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
-        scope.launch { auth.completeGoogleSignIn(result.data).onSuccess { message = "Signed in. Your local records remain available offline." }.onFailure { error -> message = "Sign-in failed (${(error as? com.servicesphere.sync.GoogleSignInFailure)?.reason ?: error.javaClass.simpleName}). Your local records are safe on this device." } }
+        scope.launch { auth.completeGoogleSignIn(result.data).onSuccess { message = "Signed in. Your local records remain available offline." }.onFailure { error -> message = "Sign-in failed (${(error as? com.servicesphere.sync.GoogleSignInFailure)?.reason ?: error.message ?: "unknown error"}). Your local records are safe on this device." } }
     }
     Scaffold(topBar = { TopAppBar(title = { Text("Backup & Sync") }, navigationIcon = { TextButton(onClick = onBack) { Text("Back") } }) }) { padding ->
         LazyColumn(Modifier.padding(padding).padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {

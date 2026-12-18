@@ -27,12 +27,18 @@ class FirebaseAuthRepository(private val auth: FirebaseAuth = FirebaseAuth.getIn
             GoogleSignIn.getSignedInAccountFromIntent(data).getResult(ApiException::class.java)
         } catch (error: ApiException) {
             throw GoogleSignInFailure(describeGoogleStatus(error.statusCode), error)
+        } catch (error: Exception) {
+            throw GoogleSignInFailure("Google sign-in: ${error.message ?: "unknown error"}", error)
         }
         val idToken = account.idToken ?: throw GoogleSignInFailure("Google returned no ID token (check the web OAuth client in Firebase)")
         try {
             auth.signInWithCredential(GoogleAuthProvider.getCredential(idToken, null)).await()
         } catch (error: FirebaseAuthException) {
             throw GoogleSignInFailure("Firebase Auth ${error.errorCode}: ${error.message}", error)
+        } catch (error: Exception) {
+            // FirebaseNetworkException, App Check/internal FirebaseException, etc. Class names are
+            // obfuscated by R8 in release, so always surface the message instead.
+            throw GoogleSignInFailure("Firebase sign-in: ${error.message ?: "unknown error"}", error)
         }
         Unit
     }.onFailure { Log.w(TAG, "Google sign-in failed: ${it.message}", it) }
