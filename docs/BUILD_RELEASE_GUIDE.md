@@ -66,3 +66,12 @@ Codex did not run `bundleRelease` for the Closed Testing release-prep pass and d
 - hardcoded debug API keys: No committed RevenueCat key value found; `REVENUECAT_API_KEY` is read from Gradle/local properties.
 - local file paths: No release-blocking local file paths found in Gradle config.
 - permissions: Camera, Internet, and Post Notifications only; no broad storage permissions found.
+
+## Testing the R8 release build on an emulator
+The release build type has no signing config, so `installRelease` does not exist by default. For local testing only:
+
+```powershell
+.\gradlew.bat installRelease -PreleaseDebugSigning=true
+```
+
+This signs the minified release build with the debug key. Play rejects debug-signed uploads; build the real AAB with Android Studio > Generate Signed Bundle. Firebase App Check (Play Integrity) rejects sideloaded builds, so cloud backup calls may fail in this mode even when sign-in works.
